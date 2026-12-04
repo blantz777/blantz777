@@ -1,0 +1,101 @@
+# A private AI cluster, built in the open
+
+I build and run a **private AI cluster at home**: a set of Java and Python services that put local
+and cloud language models behind one API, add retrieval over my own documents, and give coding
+agents (like Claude Code) tools to work with. Everything here is written to production standards:
+tests, coverage and mutation gates, static analysis, nightly vulnerability scans, and safe deploys
+with automatic rollback.
+
+The source of truth is a self-hosted [Forgejo](https://forgejo.org) server with its own CI; the
+repositories below are mirrors of its `master` branches.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    clients["AI clients<br/>Claude Code · Gemini CLI · chat apps"]
+    spock["spock<br/>chat web app"]
+    mealie["mealie-helper<br/>recipe helper"]
+    router["ai-router<br/>one API, many models"]
+    agent["git-agent<br/>coding agent"]
+    ingest["ingest-watcher<br/>RAG ingestion"]
+    qdrant[("Qdrant<br/>vector store")]
+    reranker["reranker<br/>rerank + embed"]
+    models["Local models (Ollama)<br/>+ cloud APIs"]
+
+    clients -- "OpenAI · Anthropic · Ollama · Gemini APIs" --> router
+    spock --> router
+    mealie --> router
+    clients -- MCP --> agent
+    router -- MCP --> agent
+    router --> models
+    router -- search --> qdrant
+    router --> reranker
+    ingest -- write --> qdrant
+```
+
+## Services
+
+| Repo | What it does |
+|---|---|
+| [ai-router](https://github.com/blantz777/ai-router) | The single entry point for every AI client. Speaks the OpenAI, Anthropic, Ollama and Gemini wire formats, routes each request to the right model and node, adds RAG and web search, and serves MCP tools. Spring Boot + LangChain4j. |
+| [git-agent](https://github.com/blantz777/git-agent) | An autonomous coding agent served over MCP: reviews, documents and tests code, fixes issues as pull requests, and scaffolds whole new applications through a plan → code → build → review pipeline. |
+| [spock](https://github.com/blantz777/spock) | A React chat app with a small Spring Boot backend, talking to the router (or any OpenAI-compatible provider). |
+| [ingest-watcher](https://github.com/blantz777/ingest-watcher) | Watches staging folders, extracts text with Apache Tika, embeds it and stores it in Qdrant for retrieval. |
+| [reranker](https://github.com/blantz777/reranker) | A Python cross-encoder reranker and embedding server on the GPU, with a TEI-compatible API. |
+| [mealie-helper](https://github.com/blantz777/mealie-helper) | A phone-first page that turns a cooking video, recipe site or description into a recipe in a self-hosted [Mealie](https://mealie.io) cookbook. |
+| [mcpsample](https://github.com/blantz777/mcpsample) | A minimal reference MCP server built on the `mcpserver` library. |
+
+## Libraries
+
+Small, focused Java 27 libraries the services share. Each builds on its own from a lone clone.
+
+| Repo | What it does |
+|---|---|
+| [mcp-api](https://github.com/blantz777/mcp-api) | The framework-free tool model shared by the MCP libraries. |
+| [mcpserver](https://github.com/blantz777/mcpserver) | Turns a Spring Boot app into an MCP server (HTTP or stdio) without writing protocol code. |
+| [mcpclient](https://github.com/blantz777/mcpclient) | Consumes tools from external MCP servers and re-exposes them as local tool definitions. |
+| [frontend-protocols](https://github.com/blantz777/frontend-protocols) | The chat wire-format layer (Anthropic, OpenAI, Ollama, Gemini), with streaming, decoupled from any model or routing policy. |
+| [cloud-chat](https://github.com/blantz777/cloud-chat) | Tiny, framework-free clients for OpenAI-compatible and Anthropic chat APIs. |
+| [rag-common](https://github.com/blantz777/rag-common) | The Qdrant RAG contract shared by the writer (ingest-watcher) and the reader (ai-router). |
+
+## Build and tooling
+
+| Repo | What it does |
+|---|---|
+| [build-logic](https://github.com/blantz777/build-logic) | The Gradle convention plugin every app uses: formatting, linting, coverage, mutation and architecture gates. |
+| [cluster-build](https://github.com/blantz777/cluster-build) | The umbrella build plus operations tooling: CI, releases with smoke tests and automatic rollback, nightly dependency scans, Renovate, monitoring. |
+
+## How it's built
+
+- **Java 27, Spring Boot 4.2, Gradle**; Python for the GPU services and operations scripts.
+- **Quality gates:** the Java repos have to pass these, or the build, the push or the deploy
+  stops (details below).
+- **Security:** gitleaks before every push and in CI, a nightly OWASP dependency-check / npm audit /
+  pip-audit scan that files and closes its own issues, and Renovate for updates.
+- **Operations:** launchd services on Apple Silicon Macs, versioned releases, smoke tests with
+  automatic rollback, Grafana monitoring and alerting.
+- **Built with AI:** much of this code is written together with Claude Code, under the same gates
+  as everything else.
+
+## The quality gates
+
+| Gate | What has to be true | When it runs |
+|---|---|---|
+| **Code coverage** | At least **95% of lines and 95% of branches** covered by tests (JaCoCo for Java; Vitest for the React frontends) | Every build (`check`) |
+| **Mutation testing** | PIT changes the code (flips conditions, drops calls, alters return values) and the tests must catch it: a mutation score of at least **95%**, and **100%** for the three MCP libraries | On every push, for the classes it changed; before every deploy, for the whole repo; a full run every week |
+| **Formatting** | google-java-format via Spotless; sources are reformatted on every build | Every build |
+| **Static analysis** | PMD with a shared ruleset, and Error Prone (compiler-level bug patterns) with NullAway for null safety | Every build |
+| **Architecture rules** | ArchUnit, in every service: no new package cycles, field injection, `java.util.logging`, Joda-Time, `System.out`, or direct environment reads | Every test run |
+| **Dependency hygiene** | No unused dependencies (Dependency Analysis plugin) | Every build |
+| **Secrets** | No keys, tokens or private details in any commit (gitleaks) | Before every push, and in CI |
+| **Vulnerabilities** | No dependency with a known CVSS 7+ vulnerability (OWASP dependency-check, npm audit, pip-audit) | Nightly; findings become issues that close themselves when fixed |
+
+Coverage says the tests *ran* the code; mutation testing says the tests would actually *fail* if
+the code were wrong. Holding both at 95% keeps the tests honest.
+
+## Other unrelated projects
+
+| Repo | What it does |
+|---|---|
+| [homebridge-tivo-control](https://github.com/blantz777/homebridge-tivo-control) | TiVo controls for Homebridge (TypeScript). |
