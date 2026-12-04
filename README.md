@@ -28,7 +28,7 @@ flowchart LR
     spock --> router
     mealie --> router
     clients -- MCP --> agent
-    clients -- MCP --> sample
+    router -- MCP --> sample
     router -- MCP --> agent
     router --> models
     router -- search --> qdrant
