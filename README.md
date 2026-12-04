@@ -18,6 +18,7 @@ flowchart LR
     mealie["mealie-helper<br/>recipe helper"]
     router["ai-router<br/>one API, many models"]
     agent["git-agent<br/>coding agent"]
+    sample["mcpsample<br/>reference MCP server"]
     ingest["ingest-watcher<br/>RAG ingestion"]
     qdrant[("Qdrant<br/>vector store")]
     reranker["reranker<br/>rerank + embed"]
@@ -27,6 +28,7 @@ flowchart LR
     spock --> router
     mealie --> router
     clients -- MCP --> agent
+    clients -- MCP --> sample
     router -- MCP --> agent
     router --> models
     router -- search --> qdrant
