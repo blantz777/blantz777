@@ -16,6 +16,7 @@ flowchart LR
     clients["AI clients<br/>Claude Code · Gemini CLI · chat apps"]
     spock["spock<br/>chat web app"]
     mealie["mealie-helper<br/>recipe helper"]
+    music["music-maker<br/>personalized songs"]
     router["ai-router<br/>one API, many models"]
     agent["git-agent<br/>coding agent"]
     sample["mcpsample<br/>reference MCP server"]
@@ -23,14 +24,17 @@ flowchart LR
     qdrant[("Qdrant<br/>vector store")]
     reranker["reranker<br/>rerank + embed"]
     models["Local models (Ollama)<br/>+ cloud APIs"]
+    acestep["ACE-Step<br/>music model"]
 
     clients -- "OpenAI · Anthropic · Ollama · Gemini APIs" --> router
     spock --> router
     mealie --> router
+    music --> router
     clients -- MCP --> agent
     router -- MCP --> sample
     router -- MCP --> agent
     router --> models
+    router --> acestep
     router -- search --> qdrant
     router --> reranker
     ingest -- write --> qdrant
@@ -46,6 +50,7 @@ flowchart LR
 | [ingest-watcher](https://github.com/blantz777/ingest-watcher) | Watches staging folders, extracts text with Apache Tika, embeds it and stores it in Qdrant for retrieval. |
 | [reranker](https://github.com/blantz777/reranker) | A Python cross-encoder reranker and embedding server on the GPU, with a TEI-compatible API. |
 | [mealie-helper](https://github.com/blantz777/mealie-helper) | A phone-first page that turns a cooking video, recipe site or description into a recipe in a self-hosted [Mealie](https://mealie.io) cookbook. |
+| [music-maker](https://github.com/blantz777/music-maker) | A one-question-per-page wizard that turns a few answers about someone (names, the occasion, a shared story, a style) into a personalized song: lyrics from a local language model, music from [ACE-Step](https://github.com/ace-step/ACE-Step-1.5), both through the router. |
 | [mcpsample](https://github.com/blantz777/mcpsample) | A minimal reference MCP server built on the `mcpserver` library. |
 
 ## Libraries
