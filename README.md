@@ -16,7 +16,7 @@ flowchart LR
     clients["AI clients<br/>Claude Code · Gemini CLI · chat apps"]
     spock["spock<br/>chat web app"]
     mealie["mealie-helper<br/>recipe helper"]
-    music["music-maker<br/>personalized songs"]
+    music["music-maker<br/>songs, covers, slideshows"]
     router["ai-router<br/>one API, many models"]
     agent["git-agent<br/>coding agent"]
     sample["mcpsample<br/>reference MCP server"]
@@ -25,6 +25,7 @@ flowchart LR
     reranker["reranker<br/>rerank + embed"]
     models["Local models (Ollama)<br/>+ cloud APIs"]
     acestep["ACE-Step<br/>music model"]
+    art["Z-Image · Qwen-Image<br/>picture models"]
 
     clients -- "OpenAI · Anthropic · Ollama · Gemini APIs" --> router
     spock --> router
@@ -35,6 +36,7 @@ flowchart LR
     router -- MCP --> agent
     router --> models
     router --> acestep
+    router --> art
     router -- search --> qdrant
     router --> reranker
     ingest -- write --> qdrant
@@ -50,7 +52,7 @@ flowchart LR
 | [ingest-watcher](https://github.com/blantz777/ingest-watcher) | Watches staging folders, extracts text with Apache Tika, embeds it and stores it in Qdrant for retrieval. |
 | [reranker](https://github.com/blantz777/reranker) | A Python cross-encoder reranker and embedding server on the GPU, with a TEI-compatible API. |
 | [mealie-helper](https://github.com/blantz777/mealie-helper) | A phone-first page that turns a cooking video, recipe site or description into a recipe in a self-hosted [Mealie](https://mealie.io) cookbook. |
-| [music-maker](https://github.com/blantz777/music-maker) | A one-question-per-page wizard that turns a few answers about someone (names, the occasion, a shared story, a style) into a personalized song: lyrics from a local language model, music from [ACE-Step](https://github.com/ace-step/ACE-Step-1.5), both through the router. |
+| [music-maker](https://github.com/blantz777/music-maker) | A one-question-per-page wizard that turns a few answers about someone (names, the occasion, a shared story, a style) into a personalized song: lyrics from a local language model, music from [ACE-Step](https://github.com/ace-step/ACE-Step-1.5), both through the router. Each song gets a painted cover embedded in its MP3, and any song or audio file can become a slideshow, from your own photos or pictures painted to fit the lyrics (Z-Image and Qwen-Image on MLX, also through the router), played with pan, zoom and crossfades or exported as an MP4 with ffmpeg. |
 | [mcpsample](https://github.com/blantz777/mcpsample) | A minimal reference MCP server built on the `mcpserver` library. |
 
 ## Libraries
