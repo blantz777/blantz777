@@ -1,5 +1,7 @@
 # A private AI cluster, built in the open
 
+<a href="https://lounge.ai/@blantz777"><img src="https://lounge.ai/api/badge/blantz777" alt="Brian Lantz on AI Lounge" height="28"></a>
+
 I build and run a **private AI cluster at home**: a set of Java and Python services that put local
 and cloud language models behind one API, add retrieval over my own documents, and give coding
 agents (like Claude Code) tools to work with. Everything here is written to production standards:
