@@ -19,6 +19,7 @@ flowchart LR
     spock["spock<br/>chat web app"]
     mealie["mealie-helper<br/>recipe helper"]
     music["music-maker<br/>songs, covers, slideshows"]
+    poster["poster-maker<br/>posters from photos"]
     router["ai-router<br/>one API, many models"]
     agent["git-agent<br/>coding agent"]
     sample["mcpsample<br/>reference MCP server"]
@@ -27,12 +28,13 @@ flowchart LR
     reranker["reranker<br/>rerank + embed"]
     models["Local models (Ollama)<br/>+ cloud APIs"]
     acestep["ACE-Step<br/>music model"]
-    art["Z-Image · Qwen-Image<br/>picture models"]
+    art["Z-Image · Qwen-Image · FLUX.2 klein<br/>picture models"]
 
     clients -- "OpenAI · Anthropic · Ollama · Gemini APIs" --> router
     spock --> router
     mealie --> router
     music --> router
+    poster --> router
     clients -- MCP --> agent
     router -- MCP --> sample
     router -- MCP --> agent
@@ -54,7 +56,8 @@ flowchart LR
 | [ingest-watcher](https://github.com/blantz777/ingest-watcher) | Watches staging folders, extracts text with Apache Tika, embeds it and stores it in Qdrant for retrieval. |
 | [reranker](https://github.com/blantz777/reranker) | A Python cross-encoder reranker and embedding server on the GPU, with a TEI-compatible API. |
 | [mealie-helper](https://github.com/blantz777/mealie-helper) | A phone-first page that turns a cooking video, recipe site or description into a recipe in a self-hosted [Mealie](https://mealie.io) cookbook. |
-| [music-maker](https://github.com/blantz777/music-maker) | A one-question-per-page wizard that turns a few answers about someone (names, the occasion, a shared story, a style) into a personalized song: lyrics from a local language model, music from [ACE-Step](https://github.com/ace-step/ACE-Step-1.5), both through the router. Each song gets a painted cover embedded in its MP3, and any song, audio file or link to one can become a slideshow, from your own photos or pictures painted to fit the lyrics (Z-Image and Qwen-Image on MLX, also through the router), played with pan, zoom and crossfades or exported as an MP4 with ffmpeg. A song can be sent as a gift page. Everyone sees what was made; only its maker can rename or delete it, without accounts. |
+| [music-maker](https://github.com/blantz777/music-maker) | A one-question-per-page wizard that turns a few answers about someone (names, the occasion, a shared story, a style) into a personalized song: lyrics from a local language model, music from [ACE-Step](https://github.com/ace-step/ACE-Step-1.5), both through the router. Each song gets a painted cover embedded in its MP3, and any song, audio file or link to one can become a slideshow, from your own photos or pictures painted to fit the lyrics (Z-Image and Qwen-Image on MLX, also through the router), played with pan, zoom and crossfades or exported as an MP4 with ffmpeg. A song can be sent as a gift page and a slideshow shared by a link, and the singer can sing a name before a song is made, to check how it is pronounced. Everyone sees what was made; only its maker can rename or delete it, without accounts. |
+| [poster-maker](https://github.com/blantz777/poster-maker) | A three-step wizard that turns a photo into a poster: the photo and who is in it (how many people, any dogs, cats, birds or other pets, a hat that should stay on), the kind of poster (action thriller, western, science fiction, magazine cover and six more), then the words. The people and animals are painted into the scene by FLUX.2 klein on MLX, through the router, with the prompt worded as an edit of the photo so that faces stay recognisable; the photo is used once and never kept. The title, tagline and small print are lettered by the app itself in Java2D, since picture models can't spell small text. Everyone sees the posters; only its maker can reword or delete one, without accounts, and each maker has limits on how many are kept and in line. |
 | [mcpsample](https://github.com/blantz777/mcpsample) | A minimal reference MCP server built on the `mcpserver` library. |
 
 ## Libraries
